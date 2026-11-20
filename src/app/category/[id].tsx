@@ -1,9 +1,11 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ProductCard from '@/components/ProductCard';
 import { CampusColors } from '@/constants/colors';
 import { categories } from '@/data/categories';
+import { products, type Product } from '@/data/products';
 
 export default function CategoryScreen() {
   const router = useRouter();
@@ -13,6 +15,14 @@ export default function CategoryScreen() {
   // find returns the single matching category, or undefined if the id is unknown.
   const category = categories.find((item) => item.id === id);
 
+  // filter returns every product linked to this category (possibly none).
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  // Placeholder only: there is no cart in this project.
+  const handleAdd = (product: Product) => {
+    Alert.alert('Cart coming soon', `${product.name} (₹${product.price}) can't be added yet — the cart is coming soon.`);
+  };
+
   // If this screen was opened directly from a link there is no screen to go back to.
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -21,16 +31,20 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <View style={styles.content}>
+        <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.title}>{category.name}</Text>
-          <Text style={styles.idText}>Category ID: {category.id}</Text>
-          <View style={styles.placeholderCard}>
-            <Text style={styles.placeholderTitle}>Products coming next</Text>
-            <Text style={styles.placeholderText}>
-              The {category.name} shelf is being stocked. Check back soon!
-            </Text>
+          <Text style={styles.countText}>
+            {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'} on the shelf
+          </Text>
+
+          <View style={styles.productGrid}>
+            {categoryProducts.map((product) => (
+              <View key={product.id} style={styles.gridItem}>
+                <ProductCard product={product} onAdd={handleAdd} />
+              </View>
+            ))}
           </View>
-        </View>
+        </ScrollView>
       ) : (
         <View style={styles.notFound}>
           <Text style={styles.notFoundIcon}>🔍</Text>
@@ -64,28 +78,19 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: CampusColors.primary,
   },
-  idText: {
+  countText: {
     fontSize: 14,
     color: CampusColors.textMuted,
+    marginBottom: 8,
   },
-  placeholderCard: {
-    marginTop: 12,
-    backgroundColor: CampusColors.surface,
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: CampusColors.border,
-    gap: 6,
+  productGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
-  placeholderTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: CampusColors.text,
-  },
-  placeholderText: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: CampusColors.textMuted,
+  gridItem: {
+    width: '48%',
+    marginBottom: 14,
   },
   notFound: {
     flex: 1,
