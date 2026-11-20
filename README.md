@@ -1,17 +1,23 @@
 # CampusStore (campusstore-mobile)
 
 A campus-essentials **browsing** app built with Expo, React Native and Expo Router (TypeScript).
-Students can explore stationery, snacks, study gear, bottles and room essentials.
-This is a browsing interface only — there is no cart, checkout or backend.
+Students can explore stationery, snacks, study gear, bottles, room essentials and lab gear.
+
+This is a browsing interface only. There is no cart, checkout, login, backend or storage — all
+data lives in local TypeScript arrays, and the **ADD** button only shows a "cart coming soon" alert.
 
 ## Run it
 
 ```bash
 npm install
-npx expo start      # then press i (iOS simulator), a (Android emulator), w (web), or scan the QR code with Expo Go
+npx expo start      # press i (iOS simulator), a (Android emulator), w (web), or scan the QR code with Expo Go
+npx tsc --noEmit    # typecheck
+npx expo lint       # lint
 ```
 
 ## Milestones
+
+Each milestone builds on the previous one in this same repository and is tagged.
 
 | Tag | What it adds |
 | --- | --- |
@@ -19,3 +25,109 @@ npx expo start      # then press i (iOS simulator), a (Android emulator), w (web
 | `assignment-2` | Controlled search with clear button and "Searching for" preview; typed `categories` data; reusable `CategoryCard` grid (flexWrap, 2 columns) with tap alerts |
 | `assignment-3` | Root `Stack` + `(tabs)` native tab layout (Home, Explore); dynamic `category/[id]` route via `router.push`, `useLocalSearchParams`, `categories.find`; "Category not found" fallback |
 | `assignment-4` | Typed `products` data linked by `categoryId`; reusable `ProductCard` (image, 2-line name, pack size, ₹ price, ADD); category screen filters products and renders them with ScrollView + map; ADD shows a product-specific "cart coming soon" alert |
+| `assignment-5` | Two-column `FlatList` catalog (`keyExtractor`, `numColumns`, `columnWrapperStyle`, header and empty components); a valid empty category; a separate "not found" view; README with flow, models, tests and screenshots |
+
+## Navigation flow
+
+```text
+Root Stack (src/app/_layout.tsx)
+├── (tabs)  ── native tab navigator (src/app/(tabs)/_layout.tsx)
+│   ├── Home     (index.tsx)   search + category grid
+│   │      └─ tap a CategoryCard ─► router.push({ pathname: '/category/[id]', params: { id } })
+│   └── Explore  (explore.tsx) store hours and pickup counters
+└── category/[id]  (pushed on the Stack, no tab bar, header Back button)
+       ├─ id matches a category with products  ─► 2-column FlatList of ProductCards
+       ├─ id matches a category with 0 products ─► ListEmptyComponent ("Nothing on this shelf yet")
+       └─ id matches no category (e.g. /category/999) ─► "Category not found" view + Back to Home
+```
+
+## Folder tree
+
+```text
+src/
+  app/
+    _layout.tsx            root Stack
+    (tabs)/
+      _layout.tsx          tab layout (renders AppTabs)
+      index.tsx            Home
+      explore.tsx          Explore
+    category/
+      [id].tsx             one dynamic screen for every category
+  components/
+    CategoryCard.tsx       reusable category tile (category + onPress)
+    ProductCard.tsx        reusable product card (product + onAdd)
+    app-tabs.tsx           native tabs (iOS/Android)
+    app-tabs.web.tsx       tab bar for web
+    animated-icon*.tsx, themed-*.tsx   kept from the Expo template (splash / web tab bar)
+  constants/
+    colors.ts              CampusStore palette
+    theme.ts               template theme values used by the web tab bar
+  data/
+    categories.ts          Category type + 6 categories
+    products.ts            Product type + 14 products
+docs/screenshots/          screenshots used below
+```
+
+## TypeScript models
+
+```ts
+// src/data/categories.ts
+export type Category = {
+  id: string;     // used in the route: /category/<id>
+  name: string;
+  image: string;  // remote image URL
+};
+
+// src/data/products.ts
+export type Product = {
+  id: string;
+  categoryId: string; // must equal a Category.id; this is how products link to a category
+  name: string;
+  price: number;      // numeric in data, "₹" added in the UI
+  quantity: string;   // pack size, e.g. "Pack of 5"
+  image: string;
+};
+
+// Component props
+type CategoryCardProps = { category: Category; onPress: (category: Category) => void };
+type ProductCardProps  = { product: Product;  onAdd: (product: Product) => void };
+```
+
+Catalog: 6 categories (5 stocked + "Lab & Safety Gear", which is intentionally empty) and
+14 products, with 2–3 products in each stocked category.
+
+## Test scenarios
+
+| # | Scenario | Steps | Expected |
+| - | --- | --- | --- |
+| 1 | App opens | `npx expo start`, open on phone/emulator | Home shows header, location, search, category grid; tab bar shows Home and Explore |
+| 2 | Controlled search | Type `graph paper` | Clear (✕) button appears; "Searching for: graph paper" preview shows; categories are **not** filtered |
+| 3 | Whitespace only | Type three spaces | ✕ appears (input is not empty) but no preview (trimmed text is empty) |
+| 4 | Clear | Tap ✕ | Input empties, ✕ and preview disappear |
+| 5 | Category navigation | Tap each of the 6 category cards | Category screen opens with the matching header title |
+| 6 | Correct filtering | Open Stationery, Snacks, Study Gear, Bottles, Room Essentials | Only that category's products appear (e.g. Bottles shows only the Steel Bottle and the Chai Flask) |
+| 7 | Two-column grid | Open any stocked category | Two cards per row; an odd last card stays half width |
+| 8 | ADD placeholder | Tap ADD on any product (phone/emulator) | Alert "Cart coming soon" naming that exact product and price; nothing else changes |
+| 9 | Valid empty category | Tap "Lab & Safety Gear" | Header + "0 items" + "Nothing on this shelf yet" card |
+| 10 | Invalid category | Web: open `http://localhost:8081/category/999`. Expo Go: open `exp://<your-LAN-IP>:8081/--/category/999` | Different "Category not found" view with Back to Home; no crash |
+| 11 | Back | From any category, use the header back arrow / Back to Home | Returns to Home with tabs visible |
+| 12 | Tabs | Switch to Explore and back | Explore shows store info; Home and all features above still work |
+
+Note: on **web**, React Native's `Alert` does not show a dialog, so test ADD on a phone or emulator.
+
+## Screenshots
+
+Captured from the web build at phone size.
+
+| Home | Search preview | Category (FlatList) |
+| --- | --- | --- |
+| ![Home](docs/screenshots/home.png) | ![Search preview](docs/screenshots/home-search.png) | ![Category](docs/screenshots/category.png) |
+
+| Valid empty category | Invalid category ID | Explore tab |
+| --- | --- | --- |
+| ![Empty category](docs/screenshots/empty.png) | ![Category not found](docs/screenshots/invalid.png) | ![Explore](docs/screenshots/explore.png) |
+
+## Images
+
+Category and product images are labelled placeholders from `placehold.co`. If an image fails to
+load (for example, offline), the card shows a text fallback instead of a blank box.
