@@ -1,0 +1,18 @@
+# CampusStore (campusstore-mobile)
+
+A campus-essentials **browsing** app built with Expo, React Native and Expo Router (TypeScript).
+Students can explore stationery, snacks, study gear, bottles and room essentials.
+This is a browsing interface only — there is no cart, checkout or backend.
+
+## Run it
+
+```bash
+npm install
+npx expo start      # then press i (iOS simulator), a (Android emulator), w (web), or scan the QR code with Expo Go
+```
+
+## Milestones
+
+| Tag | What it adds |
+| --- | --- |
+| `assignment-1` | Static Home shell: header, location row, search input, "Shop by Category" section |
