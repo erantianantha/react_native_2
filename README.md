@@ -16,3 +16,4 @@ npx expo start      # then press i (iOS simulator), a (Android emulator), w (web
 | Tag | What it adds |
 | --- | --- |
 | `assignment-1` | Static Home shell: header, location row, search input, "Shop by Category" section |
+| `assignment-2` | Controlled search with clear button and "Searching for" preview; typed `categories` data; reusable `CategoryCard` grid (flexWrap, 2 columns) with tap alerts |

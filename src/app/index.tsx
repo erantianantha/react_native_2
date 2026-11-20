@@ -1,9 +1,20 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
 import { CampusColors } from '@/constants/colors';
+import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  // Controlled input: the TextInput always shows what is stored in searchQuery.
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  const handleCategoryPress = (category: Category) => {
+    Alert.alert(category.name, `Opening ${category.name} soon — navigation arrives in the next update.`);
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       {/* Header: app identity */}
@@ -23,20 +34,50 @@ export default function HomeScreen() {
           <Text style={styles.locationText}>Delivering to North Campus · Hostel Block C</Text>
         </View>
 
-        {/* Search area (uncontrolled for now) */}
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search notebooks, snacks, bottles..."
-          placeholderTextColor={CampusColors.textMuted}
-        />
+        {/* Search area: controlled by searchQuery state */}
+        <View style={styles.searchBox}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search notebooks, snacks, bottles..."
+            placeholderTextColor={CampusColors.textMuted}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            accessibilityLabel="Search CampusStore"
+            returnKeyType="search"
+          />
+          {searchQuery.length > 0 && (
+            <Pressable
+              style={styles.clearButton}
+              onPress={() => setSearchQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+              hitSlop={8}>
+              <Text style={styles.clearButtonText}>✕</Text>
+            </Pressable>
+          )}
+        </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        {trimmedQuery.length > 0 && (
+          <View style={styles.searchPreview}>
+            <Text style={styles.searchPreviewText}>
+              Searching for: <Text style={styles.searchPreviewQuery}>{trimmedQuery}</Text>
+            </Text>
+          </View>
+        )}
+
         <Text style={styles.sectionTitle}>Shop by Category</Text>
         <Text style={styles.sectionIntro}>
           Everything a student needs between lectures, labs and late-night study sessions —
           stationery, snacks, study gear, bottles and room essentials, all from the campus store.
         </Text>
+
+        <View style={styles.categoryGrid}>
+          {categories.map((category) => (
+            <CategoryCard key={category.id} category={category} onPress={handleCategoryPress} />
+          ))}
+        </View>
 
         <View style={styles.infoCard}>
           <Text style={styles.infoTitle}>Exam week tip</Text>
@@ -105,13 +146,52 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: CampusColors.textOnPrimary,
   },
-  searchInput: {
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: CampusColors.surface,
     borderRadius: 12,
+    paddingRight: 8,
+  },
+  searchInput: {
+    flex: 1,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
     color: CampusColors.text,
+  },
+  clearButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: CampusColors.border,
+  },
+  clearButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: CampusColors.text,
+  },
+  searchPreview: {
+    backgroundColor: '#FDEFD9',
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  searchPreviewText: {
+    fontSize: 14,
+    color: CampusColors.text,
+  },
+  searchPreviewQuery: {
+    fontWeight: '700',
+    color: CampusColors.primary,
+  },
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    marginTop: 4,
   },
   scrollContent: {
     padding: 20,
