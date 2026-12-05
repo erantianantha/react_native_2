@@ -27,6 +27,44 @@ Each milestone builds on the previous one in this same repository and is tagged.
 | `assignment-4` | Typed `products` data linked by `categoryId`; reusable `ProductCard` (image, 2-line name, pack size, ₹ price, ADD); category screen filters products and renders them with ScrollView + map; ADD shows a product-specific "cart coming soon" alert |
 | `assignment-5` | Two-column `FlatList` catalog (`keyExtractor`, `numColumns`, `columnWrapperStyle`, header and empty components); a valid empty category; a separate "not found" view; README with flow, models, tests and screenshots |
 
+### Week 3 — Supabase backend
+
+| Tag | What it adds |
+| --- | --- |
+| `assignment-6` | `database/schema.sql`: `category` and `products` tables with identity keys, NOT NULL / UNIQUE / CHECK constraints, a RESTRICT foreign key, RLS enabled; `database/constraint-tests.sql` |
+
+## Database (Supabase / PostgreSQL)
+
+### Relationship
+
+```text
+category (1) ──────────────< (many) products
+  id  bigint identity PK          id           bigint identity PK
+  name text NOT NULL UNIQUE       name         text NOT NULL
+  image text NOT NULL             image        text NOT NULL
+  created_at timestamptz          quantity     text NOT NULL        (pack size)
+                                  price        numeric(10,2) NOT NULL CHECK (price >= 0)
+                                  category_id  bigint NOT NULL  FK -> category.id  ON DELETE RESTRICT
+                                  stock        integer NOT NULL DEFAULT 0 CHECK (stock >= 0)
+                                  is_available boolean NOT NULL DEFAULT true
+                                  created_at   timestamptz
+                                  UNIQUE (category_id, name)
+```
+
+- **One-to-many:** each product stores exactly one `category_id`; a category can have zero or many products.
+- **No orphans:** the foreign key rejects a `category_id` that does not exist.
+- **Safe deletes:** `ON DELETE RESTRICT` blocks deleting a category that still has products.
+- **Valid prices:** `price` is numeric (so it can be sorted and compared) and cannot be negative.
+- **RLS** is enabled on both tables; with no policies, the public API can read nothing.
+
+### Setup order (in your own Supabase project → SQL Editor)
+
+1. `database/schema.sql` — creates the tables (safe to re-run).
+2. `database/constraint-tests.sql` — run each block separately; each one is rolled back.
+
+Rolled-back inserts still consume identity numbers, so ids are not guaranteed to be 1, 2, 3…
+The app never assumes sequential ids.
+
 ## Navigation flow
 
 ```text
