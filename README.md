@@ -32,6 +32,7 @@ Each milestone builds on the previous one in this same repository and is tagged.
 | Tag | What it adds |
 | --- | --- |
 | `assignment-6` | `database/schema.sql`: `category` and `products` tables with identity keys, NOT NULL / UNIQUE / CHECK constraints, a RESTRICT foreign key, RLS enabled; `database/constraint-tests.sql` |
+| `assignment-7` | `database/seed.sql` (6 categories, 16 products, ids resolved by name, re-run safe), one product added by hand in the Table Editor, `database/queries.sql` (filter, ILIKE search, sort, JOIN, LEFT JOIN count, targeted UPDATE) and `database/query-results.md` |
 
 ## Database (Supabase / PostgreSQL)
 
@@ -61,6 +62,13 @@ category (1) ──────────────< (many) products
 
 1. `database/schema.sql` — creates the tables (safe to re-run).
 2. `database/constraint-tests.sql` — run each block separately; each one is rolled back.
+3. `database/seed.sql` — 6 categories + 16 products (safe to re-run; duplicates are skipped).
+4. **Table Editor → products → Insert row** (the manual insertion):
+   `Collapsible Silicone Cup`, image `https://placehold.co/400x400/2A9D8F/FBF7F0/png?text=Silicone+Cup`,
+   quantity `350 ml`, price `179`, category_id = the id of *Bottles & Flasks* (look it up in the category table).
+5. `database/queries.sql` — the A7 query exercises. Expected results: `database/query-results.md`.
+
+Images are **temporary** labelled placeholders (placehold.co PNG over HTTPS) until real photos exist.
 
 Rolled-back inserts still consume identity numbers, so ids are not guaranteed to be 1, 2, 3…
 The app never assumes sequential ids.
