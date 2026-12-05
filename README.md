@@ -33,6 +33,7 @@ Each milestone builds on the previous one in this same repository and is tagged.
 | --- | --- |
 | `assignment-6` | `database/schema.sql`: `category` and `products` tables with identity keys, NOT NULL / UNIQUE / CHECK constraints, a RESTRICT foreign key, RLS enabled; `database/constraint-tests.sql` |
 | `assignment-7` | `database/seed.sql` (6 categories, 16 products, ids resolved by name, re-run safe), one product added by hand in the Table Editor, `database/queries.sql` (filter, ILIKE search, sort, JOIN, LEFT JOIN count, targeted UPDATE) and `database/query-results.md` |
+| `assignment-8` | Read-only public Data API: `database/permissions.sql` (SELECT-only grants for `anon`/`authenticated`, RLS SELECT policies, verification queries), `database/availability-demo.sql`, Postman collection and security write-up in `docs/api/` |
 
 ## Database (Supabase / PostgreSQL)
 
@@ -67,6 +68,16 @@ category (1) ──────────────< (many) products
    `Collapsible Silicone Cup`, image `https://placehold.co/400x400/2A9D8F/FBF7F0/png?text=Silicone+Cup`,
    quantity `350 ml`, price `179`, category_id = the id of *Bottles & Flasks* (look it up in the category table).
 5. `database/queries.sql` — the A7 query exercises. Expected results: `database/query-results.md`.
+6. `database/permissions.sql` — read-only grants + RLS policies, then verification queries.
+7. Postman: import `docs/api/CampusStore.postman_collection.json` and follow `docs/api/security.md`.
+
+### Security model (summary)
+
+- The app only ever holds the **project URL** and the **publishable key**. Both are public by design.
+- `anon` and `authenticated` have **SELECT only** on `category` and `products`. Writes fail with `permission denied`.
+- RLS is on. Policies let the public read every category and only products with `is_available = true`.
+- The secret/service-role key and the database password never appear in the app or the repo.
+  Details and test evidence: [`docs/api/security.md`](docs/api/security.md).
 
 Images are **temporary** labelled placeholders (placehold.co PNG over HTTPS) until real photos exist.
 
