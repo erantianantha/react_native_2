@@ -10,6 +10,7 @@ data lives in local TypeScript arrays, and the **ADD** button only shows a "cart
 
 ```bash
 npm install
+cp .env.example .env   # then fill in YOUR Supabase project URL and PUBLISHABLE key
 npx expo start      # press i (iOS simulator), a (Android emulator), w (web), or scan the QR code with Expo Go
 npx tsc --noEmit    # typecheck
 npx expo lint       # lint
@@ -34,6 +35,7 @@ Each milestone builds on the previous one in this same repository and is tagged.
 | `assignment-6` | `database/schema.sql`: `category` and `products` tables with identity keys, NOT NULL / UNIQUE / CHECK constraints, a RESTRICT foreign key, RLS enabled; `database/constraint-tests.sql` |
 | `assignment-7` | `database/seed.sql` (6 categories, 16 products, ids resolved by name, re-run safe), one product added by hand in the Table Editor, `database/queries.sql` (filter, ILIKE search, sort, JOIN, LEFT JOIN count, targeted UPDATE) and `database/query-results.md` |
 | `assignment-8` | Read-only public Data API: `database/permissions.sql` (SELECT-only grants for `anon`/`authenticated`, RLS SELECT policies, verification queries), `database/availability-demo.sql`, Postman collection and security write-up in `docs/api/` |
+| `assignment-9` | Supabase JS SDK: `utils/supabase.ts` (env-based client, readable error when unconfigured), `.env.example`, `Category` type in `src/types/category.ts` with id normalisation; Home fetches live categories in `useEffect` with cleanup and shows loading / error / empty states via a reusable `StatusMessage` |
 
 ## Database (Supabase / PostgreSQL)
 
@@ -83,6 +85,35 @@ Images are **temporary** labelled placeholders (placehold.co PNG over HTTPS) unt
 
 Rolled-back inserts still consume identity numbers, so ids are not guaranteed to be 1, 2, 3…
 The app never assumes sequential ids.
+
+## Connecting the app (Assignment 9)
+
+1. Run the SQL files in the setup order above in your Supabase project.
+2. `cp .env.example .env` and fill in:
+
+   ```text
+   EXPO_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+   EXPO_PUBLIC_SUPABASE_KEY=<publishable key>
+   ```
+
+   `.env` is gitignored. Restart Expo after changing it, because `EXPO_PUBLIC_` values are baked in at bundle time.
+3. Home shows one of four states:
+
+   | State | When |
+   | --- | --- |
+   | Loading | the request is in flight |
+   | Error | `.env` missing ("Supabase is not configured…"), network failure, or the API returned an error |
+   | Empty | the request succeeded but there are no visible categories |
+   | Grid | categories returned; numeric ids are converted to strings for `/category/[id]` |
+
+**A9 checkpoint limitation:** the category detail screen still reads the temporary local arrays in
+`src/data/`. Their ids (1–6) match what a fresh project gets when `seed.sql` runs right after
+`schema.sql`. If your ids differ (`select id, name from category order by id;`), edit
+`src/data/categories.ts` to match. Assignment 10 removes these files.
+
+**Demonstrating the empty state safely:** point `.env` at a second test project whose `category`
+table is empty. Or temporarily add `.eq('id', 0)` to the Home query, which returns zero rows, and
+remove it afterwards.
 
 ## Navigation flow
 

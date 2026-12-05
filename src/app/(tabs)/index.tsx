@@ -1,11 +1,14 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
+import StatusMessage from '@/components/StatusMessage';
 import { CampusColors } from '@/constants/colors';
-import { categories, type Category } from '@/data/categories';
+import { toCategory, type Category, type CategoryRow } from '@/types/category';
+
+import { supabase, supabaseConfigError } from '../../../utils/supabase';
 
 export default function HomeScreen() {
   // Controlled input: the TextInput always shows what is stored in searchQuery.
@@ -13,6 +16,44 @@ export default function HomeScreen() {
   const trimmedQuery = searchQuery.trim();
 
   const router = useRouter();
+
+  // Live categories from Supabase. If configuration is missing we start in the error state.
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(supabase !== null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(supabaseConfigError);
+
+  // Runs once when Home mounts (empty dependency array).
+  useEffect(() => {
+    const client = supabase;
+    if (!client) return; // not configured: the error message is already in state
+
+    // Set to false in the cleanup so a late response can't update an unmounted screen.
+    let isActive = true;
+
+    const loadCategories = async () => {
+      // Ask only for the columns the card needs.
+      const { data, error } = await client
+        .from('category')
+        .select('id, name, image')
+        .order('id', { ascending: true });
+
+      if (!isActive) return;
+
+      if (error) {
+        setErrorMessage(`Could not load categories: ${error.message}`);
+      } else {
+        const rows = (data ?? []) as CategoryRow[];
+        setCategories(rows.map(toCategory));
+      }
+      setIsLoading(false);
+    };
+
+    loadCategories();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   // Navigation happens only when a card is pressed, so router.push lives in the callback.
   const handleCategoryPress = (category: Category) => {
@@ -77,11 +118,23 @@ export default function HomeScreen() {
           stationery, snacks, study gear, bottles and room essentials, all from the campus store.
         </Text>
 
-        <View style={styles.categoryGrid}>
-          {categories.map((category) => (
-            <CategoryCard key={category.id} category={category} onPress={handleCategoryPress} />
-          ))}
-        </View>
+        {isLoading ? (
+          <StatusMessage loading title="Loading categories…" message="Fetching the latest catalogue." />
+        ) : errorMessage ? (
+          <StatusMessage tone="error" icon="⚠️" title="Couldn't load categories" message={errorMessage} />
+        ) : categories.length === 0 ? (
+          <StatusMessage
+            icon="🗂️"
+            title="No categories yet"
+            message="The campus store hasn't published any categories. Check back soon."
+          />
+        ) : (
+          <View style={styles.categoryGrid}>
+            {categories.map((category) => (
+              <CategoryCard key={category.id} category={category} onPress={handleCategoryPress} />
+            ))}
+          </View>
+        )}
 
         <View style={styles.infoCard}>
           <Text style={styles.infoTitle}>Exam week tip</Text>

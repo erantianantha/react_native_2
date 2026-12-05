@@ -1,3 +1,4 @@
+// TEMPORARY local products (Assignment 9 checkpoint) — replaced by Supabase in A10.
 export type Product = {
   id: string;
   categoryId: string; // must match a Category.id in categories.ts
@@ -10,7 +11,7 @@ export type Product = {
 export const products: Product[] = [
   {
     id: 'p1',
-    categoryId: 'stationery',
+    categoryId: '1',
     name: 'Spiral A5 Ruled Notebook (200 pages)',
     price: 85,
     quantity: '1 notebook',
@@ -18,7 +19,7 @@ export const products: Product[] = [
   },
   {
     id: 'p2',
-    categoryId: 'stationery',
+    categoryId: '1',
     name: 'Fluorescent Highlighters',
     price: 120,
     quantity: 'Pack of 5',
@@ -26,7 +27,7 @@ export const products: Product[] = [
   },
   {
     id: 'p3',
-    categoryId: 'stationery',
+    categoryId: '1',
     name: 'Gel Pens — Blue & Black',
     price: 60,
     quantity: 'Pack of 4',
@@ -34,7 +35,7 @@ export const products: Product[] = [
   },
   {
     id: 'p4',
-    categoryId: 'snacks',
+    categoryId: '2',
     name: 'Masala Peanut Chikki',
     price: 30,
     quantity: '100 g',
@@ -42,7 +43,7 @@ export const products: Product[] = [
   },
   {
     id: 'p5',
-    categoryId: 'snacks',
+    categoryId: '2',
     name: 'Instant Cup Noodles',
     price: 45,
     quantity: '70 g cup',
@@ -50,7 +51,7 @@ export const products: Product[] = [
   },
   {
     id: 'p6',
-    categoryId: 'snacks',
+    categoryId: '2',
     name: 'Roasted Makhana — Peri Peri',
     price: 99,
     quantity: '80 g',
@@ -58,7 +59,7 @@ export const products: Product[] = [
   },
   {
     id: 'p7',
-    categoryId: 'study-gear',
+    categoryId: '3',
     name: 'Scientific Calculator (Exam Approved)',
     price: 749,
     quantity: '1 unit',
@@ -66,7 +67,7 @@ export const products: Product[] = [
   },
   {
     id: 'p8',
-    categoryId: 'study-gear',
+    categoryId: '3',
     name: 'Clip Desk Lamp with USB Charging',
     price: 549,
     quantity: '1 lamp',
@@ -74,7 +75,7 @@ export const products: Product[] = [
   },
   {
     id: 'p9',
-    categoryId: 'study-gear',
+    categoryId: '3',
     name: 'Engineering Drawing Kit',
     price: 299,
     quantity: 'Set of 7',
@@ -82,7 +83,7 @@ export const products: Product[] = [
   },
   {
     id: 'p10',
-    categoryId: 'bottles',
+    categoryId: '4',
     name: 'Steel Insulated Bottle',
     price: 399,
     quantity: '750 ml',
@@ -90,7 +91,7 @@ export const products: Product[] = [
   },
   {
     id: 'p11',
-    categoryId: 'bottles',
+    categoryId: '4',
     name: 'Leak-proof Chai Flask',
     price: 349,
     quantity: '350 ml',
@@ -98,7 +99,7 @@ export const products: Product[] = [
   },
   {
     id: 'p12',
-    categoryId: 'room-essentials',
+    categoryId: '5',
     name: 'Foldable Laundry Basket',
     price: 249,
     quantity: '40 L',
@@ -106,7 +107,7 @@ export const products: Product[] = [
   },
   {
     id: 'p13',
-    categoryId: 'room-essentials',
+    categoryId: '5',
     name: '5-Socket Extension Board',
     price: 399,
     quantity: '1.5 m cord',
@@ -114,7 +115,7 @@ export const products: Product[] = [
   },
   {
     id: 'p14',
-    categoryId: 'room-essentials',
+    categoryId: '5',
     name: 'Cork Pin-up Board',
     price: 199,
     quantity: '45 × 30 cm',
